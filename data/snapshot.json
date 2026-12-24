@@ -1,0 +1,237 @@
+{
+  "meta": {
+    "source": "GenRank.com",
+    "isMock": false,
+    "measuredWeek": "2026-12-20",
+    "collectedAt": "2026-12-24T10:15:50.106699+00:00",
+    "language": "ko",
+    "note": "GenRank API v2 rankings·matrix·questions 응답 스냅샷. mentions/attempts는 최근 4주(2026-11-29~2026-12-20) 카테고리 질문 전체 집계입니다."
+  },
+  "areas": [
+    {
+      "key": "banking",
+      "label": "은행·송금",
+      "description": "계좌 조회와 송금을 편하게",
+      "categoryKey": "services-financial-banks",
+      "genrankUrl": "https://www.genrank.com/ko-kr/c/services-financial-banks",
+      "candidates": [
+        {
+          "name": "카카오뱅크",
+          "rank": 1,
+          "mentions": 100,
+          "attempts": 168,
+          "question": "주거래 은행 어디가 좋아?",
+          "firstTask": "본인 인증하고 계좌 연결하기",
+          "caution": "인증번호는 누구에게도 알려주지 않기"
+        },
+        {
+          "name": "토스뱅크",
+          "rank": 2,
+          "mentions": 99,
+          "attempts": 168,
+          "question": "주거래 은행 어디가 좋아?",
+          "firstTask": "계좌 개설하고 카드 신청하기",
+          "caution": "비밀번호는 생일 말고 다른 숫자로"
+        },
+        {
+          "name": "KB국민은행",
+          "rank": 3,
+          "mentions": 84,
+          "attempts": 168,
+          "question": "주거래 은행 어디가 좋아?",
+          "firstTask": "기존 계좌 등록하고 지문 로그인 켜기",
+          "caution": "은행 직원을 사칭한 전화 주의"
+        }
+      ]
+    },
+    {
+      "key": "shopping",
+      "label": "장보기·배달",
+      "description": "무거운 장바구니는 집 앞까지",
+      "categoryKey": "services-food",
+      "genrankUrl": "https://www.genrank.com/ko-kr/c/services-food",
+      "candidates": [
+        {
+          "name": "컬리 (Kurly)",
+          "rank": 1,
+          "mentions": 41,
+          "attempts": 144,
+          "question": "새벽배송 장보기 어디가 좋아?",
+          "firstTask": "주소 등록하고 새벽배송 가능 시간 확인하기",
+          "caution": "주문 마감 시간 확인하기"
+        },
+        {
+          "name": "쿠팡",
+          "rank": 2,
+          "mentions": 33,
+          "attempts": 144,
+          "question": "새벽배송 장보기 어디가 좋아?",
+          "firstTask": "주소 등록하고 자주 사는 것 담아보기",
+          "caution": "결제 비밀번호 따로 정하기"
+        },
+        {
+          "name": "배달의민족",
+          "rank": 3,
+          "mentions": 25,
+          "attempts": 144,
+          "question": "새벽배송 장보기 어디가 좋아?",
+          "firstTask": "우리 동네 가게 찜해두기",
+          "caution": "배달비 확인하고 주문하기"
+        }
+      ]
+    },
+    {
+      "key": "video",
+      "label": "영상·음악",
+      "description": "좋아하는 노래와 방송을 크게",
+      "categoryKey": "software-entertainment-videostreaming",
+      "genrankUrl": "https://www.genrank.com/ko-kr/c/software-entertainment-videostreaming",
+      "candidates": [
+        {
+          "name": "넷플릭스",
+          "rank": 1,
+          "mentions": 131,
+          "attempts": 168,
+          "question": "가장 좋은 영상 스트리밍 앱은?",
+          "firstTask": "프로필 만들고 자막 크게 켜기",
+          "caution": "가족 요금제인지 확인하기"
+        },
+        {
+          "name": "TVING",
+          "rank": 2,
+          "mentions": 128,
+          "attempts": 168,
+          "question": "가장 좋은 영상 스트리밍 앱은?",
+          "firstTask": "좋아하는 방송 즐겨찾기 하기",
+          "caution": "이용권 자동결제 날짜 적어두기"
+        },
+        {
+          "name": "쿠팡플레이",
+          "rank": 3,
+          "mentions": 113,
+          "attempts": 168,
+          "question": "가장 좋은 영상 스트리밍 앱은?",
+          "firstTask": "로그인하고 볼 작품 찜해두기",
+          "caution": "멤버십 결제일 확인하기"
+        }
+      ]
+    },
+    {
+      "key": "transport",
+      "label": "지도·교통",
+      "description": "버스 시간과 길 찾기",
+      "categoryKey": "software-lifestyle-navigation",
+      "genrankUrl": "https://www.genrank.com/ko-kr/c/software-lifestyle-navigation",
+      "candidates": [
+        {
+          "name": "네이버 지도",
+          "rank": 1,
+          "mentions": 107,
+          "attempts": 144,
+          "question": "대중교통 길찾기 앱 뭐가 좋아?",
+          "firstTask": "집 주소 즐겨찾기 등록하기",
+          "caution": "위치 권한은 '사용 중에만'으로"
+        },
+        {
+          "name": "티맵",
+          "rank": 2,
+          "mentions": 84,
+          "attempts": 144,
+          "question": "대중교통 길찾기 앱 뭐가 좋아?",
+          "firstTask": "집 주소 저장하고 길 안내 음성 켜기",
+          "caution": "운전 중에는 화면 누르지 않기"
+        },
+        {
+          "name": "구글 지도",
+          "rank": 3,
+          "mentions": 51,
+          "attempts": 144,
+          "question": "대중교통 길찾기 앱 뭐가 좋아?",
+          "firstTask": "집과 자주 가는 곳 저장하기",
+          "caution": "해외 지도 다운로드 용량 확인하기"
+        }
+      ]
+    },
+    {
+      "key": "health",
+      "label": "건강·병원",
+      "description": "병원 예약과 약 시간 알림",
+      "categoryKey": "software-health-telemedicine",
+      "genrankUrl": "https://www.genrank.com/ko-kr/c/software-health-telemedicine",
+      "candidates": [
+        {
+          "name": "굿닥",
+          "rank": 1,
+          "mentions": 102,
+          "attempts": 120,
+          "question": "병원 진료 예약이나 접수 앱 추천해 줘",
+          "firstTask": "내 주변 병원 검색해보기",
+          "caution": "후기만 보고 결정하지 않기"
+        },
+        {
+          "name": "닥터나우",
+          "rank": 2,
+          "mentions": 74,
+          "attempts": 120,
+          "question": "병원 진료 예약이나 접수 앱 추천해 줘",
+          "firstTask": "본인 인증하고 진료 기록 확인하기",
+          "caution": "응급 상황에는 119 먼저 전화하기"
+        },
+        {
+          "name": "똑닥",
+          "rank": 3,
+          "mentions": 60,
+          "attempts": 120,
+          "question": "병원 진료 예약이나 접수 앱 추천해 줘",
+          "firstTask": "자주 가는 병원 즐겨찾기 하기",
+          "caution": "예약 취소 방법도 같이 알려드리기"
+        }
+      ]
+    },
+    {
+      "key": "messaging",
+      "label": "연락·사진",
+      "description": "가족 단톡방과 사진 주고받기",
+      "categoryKey": "software-social-messaging",
+      "genrankUrl": "https://www.genrank.com/ko-kr/c/software-social-messaging",
+      "defaultApp": {
+        "name": "카카오톡",
+        "rank": 4,
+        "mentions": 36,
+        "attempts": 96,
+        "question": "가장 좋은 메신저 앱은?",
+        "firstTask": "가족 단톡방 만들고 사진 한 장 보내보기",
+        "caution": "인증번호는 누구에게도 알려주지 않기"
+      },
+      "candidates": [
+        {
+          "name": "WhatsApp Messenger",
+          "rank": 1,
+          "mentions": 56,
+          "attempts": 96,
+          "question": "가장 좋은 메신저 앱은?",
+          "firstTask": "가족 연락처 추가하고 대화 시작하기",
+          "caution": "모르는 사람 링크 누르지 않기"
+        },
+        {
+          "name": "Signal",
+          "rank": 2,
+          "mentions": 49,
+          "attempts": 96,
+          "question": "가장 좋은 메신저 앱은?",
+          "firstTask": "연락처 동기화하고 가족 방 만들기",
+          "caution": "인증번호는 누구에게도 알려주지 않기"
+        },
+        {
+          "name": "Discord",
+          "rank": 3,
+          "mentions": 38,
+          "attempts": 96,
+          "question": "가장 좋은 메신저 앱은?",
+          "firstTask": "가족 서버 만들고 음성 채널 시험하기",
+          "caution": "알림이 너무 많으면 줄이기"
+        }
+      ]
+    }
+  ]
+}
