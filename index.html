@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>엄마 폰 첫 화면 — 부모님 새 폰 설치 순서표</title>
+<meta name="description" content="부모님 새 스마트폰에 깔 생활 서비스를 AI 답변 언급 근거와 함께 골라, 큰 글씨 설치 순서표로 인쇄·공유하세요. 출처: GenRank.com">
+<meta property="og:title" content="엄마 폰 첫 화면">
+<meta property="og:description" content="부모님 새 폰, 뭘 깔아 드릴까요? 큰 글씨 설치 순서표 만들기">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <p class="brand">엄마 폰 첫 화면</p>
+  <p class="source">출처: GenRank.com · <span id="week"></span> 측정</p>
+</header>
+<main id="app">
+  <section id="step-areas">
+    <h1>부모님 새 폰,<br>뭘 깔아 드릴까요?</h1>
+    <p class="lead">필요한 생활 영역을 고르세요. AI 답변에 자주 등장한 서비스를 근거와 함께 보여드립니다.</p>
+    <div id="areas" class="areas" role="group" aria-label="생활 영역 고르기"></div>
+    <button id="to-pick" class="primary" disabled>고른 영역으로 후보 보기</button>
+    <p class="note">순위는 좋은 앱 순위가 아니라, AI 답변에 자주 등장한 순서입니다.</p>
+  </section>
+  <section id="step-pick" hidden>
+    <p class="progress" id="progress"></p>
+    <h2 id="pick-title"></h2>
+    <p class="lead" id="pick-desc"></p>
+    <div id="candidates"></div>
+    <button id="skip" class="ghost">이 영역은 건너뛰기</button>
+  </section>
+  <section id="step-sheet" hidden>
+    <h2>설치 순서표가 완성됐어요</h2>
+    <p class="lead">이 순서대로 하나씩 깔고, 처음 할 일까지 같이 해보세요.</p>
+    <ol id="sheet" class="sheet"></ol>
+    <div class="actions">
+      <button id="print" class="primary">인쇄용 순서표 보기</button>
+      <button id="share" class="ghost">링크 공유하기</button>
+      <button id="restart" class="ghost">처음부터 다시</button>
+    </div>
+  </section>
+  <section id="step-print" hidden>
+    <div class="print-sheet">
+      <h2>엄마 폰 첫 화면 — 설치 순서표</h2>
+      <ol id="print-list" class="sheet"></ol>
+      <p class="source">출처: GenRank.com</p>
+    </div>
+    <div class="actions no-print">
+      <button onclick="window.print()" class="primary">인쇄 / PDF 저장</button>
+      <button id="back" class="ghost">돌아가기</button>
+    </div>
+  </section>
+  <p id="error" class="error" hidden></p>
+</main>
+<footer>
+  <p>출처: GenRank.com — AI 답변 언급 순위 데이터를 사용합니다.</p>
+  <p id="mock-note" hidden>지금은 목업 데이터로 보여드리고 있어요.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
