@@ -12,7 +12,8 @@
 python3 -m http.server 8000   # http://localhost:8000
 ```
 
-정적 사이트라 빌드 단계가 없습니다. `index.html`, `styles.css`, `app.js`, `data/snapshot.json`만 서빙하면 됩니다.
+정적 사이트입니다. `index.html`, `styles.css`, `app.js`, `data/snapshot.json`, `og.png`를 서빙하면 됩니다.
+스냅샷을 갱신한 뒤에는 `node scripts/prerender.mjs`를 실행해 영역별 후보·출처·설치 링크를 첫 HTML에 다시 렌더링하세요.
 
 ## 데이터 수집 (GenRank API)
 
@@ -22,11 +23,11 @@ python3 -m http.server 8000   # http://localhost:8000
 - 순위는 주 1회 바뀌므로 응답을 JSON 스냅샷으로 저장해 서빙합니다.
 
 ```bash
-GENRANK_API_KEY=grk_... node scripts/collect.mjs --list  # 카테고리 key 확인
-GENRANK_API_KEY=grk_... node scripts/collect.mjs         # data/snapshot.json 갱신
+GENRANK_API_KEY=<발급받은 키> node scripts/collect.mjs --list  # 카테고리 key 확인
+GENRANK_API_KEY=<발급받은 키> node scripts/collect.mjs         # data/snapshot.json 갱신
 ```
 
-`data/snapshot.json`은 2026-12-20 주 측정 실제 데이터(`meta.isMock: false`)입니다. mentions/attempts는 최근 4주 카테고리 질문 전체 집계입니다.
+`data/snapshot.json`은 2026-12-20 주 측정 실제 데이터입니다. mentions/attempts는 최근 4주 카테고리 질문 전체 집계입니다.
 
 ## 배포
 
@@ -42,10 +43,10 @@ GENRANK_API_KEY=grk_... node scripts/collect.mjs         # data/snapshot.json �
 ## 제출물 체크리스트
 
 - [x] 공모 등록 후 API 키 발급
-- [x] 카테고리 key 매핑 후 실제 스냅샷 수집, 목업 교체
-- [ ] 배포 주소 공개 (noindex 없음, 첫 HTML에 내용 포함 확인)
-- [ ] GitHub 공개 저장소 + 커밋 주소 (API 키 미포함 확인)
-- [ ] 시연 영상 주소 (YouTube 등 공개)
-- [ ] 작품 이름·설명 + AI 도구 사용 범위 기재
-- [ ] 화면 "출처: GenRank.com" 표기 확인
+- [x] 카테고리 key 매핑 후 실제 스냅샷 수집
+- [x] 배포 주소 공개 (첫 HTML에 영역별 후보·출처 링크 정적 렌더링, og 이미지 포함)
+- [x] GitHub 공개 저장소 + 커밋 주소 (API 키 미포함 확인)
+- [x] 시연 영상 주소 (YouTube 공개)
+- [x] 작품 이름·설명 + AI 도구 사용 범위 기재 (1차 제출 완료)
+- [x] 화면 "출처: GenRank.com" 표기 확인
 - [ ] 1차 제출 후 심사평 반영, 마감 2027-01-11 23:59 전 최종 제출
