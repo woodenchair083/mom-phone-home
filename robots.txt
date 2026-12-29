@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://woodenchair083.github.io/mom-phone-home/sitemap.xml

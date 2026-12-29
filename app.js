@@ -73,6 +73,18 @@ async function init() {
     };
     box.appendChild(b);
   }
+  // 영역 페이지에서 들어온 경우 그 영역을 미리 선택
+  const wantArea = new URLSearchParams(location.search).get("area");
+  if (wantArea) {
+    const area = data.areas.find((a) => a.key === wantArea);
+    if (area) {
+      chosenAreas = [area];
+      const btn = [...box.children][data.areas.indexOf(area)];
+      btn?.setAttribute("aria-pressed", "true");
+      $("#to-pick").disabled = false;
+      $("#to-pick").textContent = `${area.label} 후보 보기`;
+    }
+  }
   // 공유 링크로 들어온 경우 순서표 복원
   const q = new URLSearchParams(location.search).get("sheet");
   if (q !== null) {
@@ -120,6 +132,9 @@ $("#share").onclick = async () => {
   else { await navigator.clipboard.writeText(url); $("#share").textContent = "링크를 복사했어요"; }
 };
 
+function easeLine(c) {
+  return c.parentEase ? `<p class="ease-line"><strong>부모님 난이도: ${esc(c.parentEase)}</strong> — ${esc(c.parentEaseReason)}</p>` : "";
+}
 function evidence(area, c) {
   const rate = Math.round((c.mentions / c.attempts) * 100);
   return `<p class="evidence">“${esc(c.question)}” 등 이 영역 질문들에 AI 답변이 최근 4주 ${c.attempts}번 중 ${c.mentions}번(${rate}%) 언급했어요.
@@ -145,6 +160,7 @@ function renderPick() {
       <p>가족·지인과 연락하려면 사실상 필수라, 아래 순위 후보와 따로 순서표 맨 앞에 넣어드립니다.</p>
       <p class="evidence">솔직히 말씀드리면 AI 언급 순위는 이 영역 ${c.rank}위예요.</p>
       ${evidence(area, c)}
+      ${easeLine(c)}
       <p>깔고 나서 처음 할 일: ${esc(c.firstTask)}</p>
       ${installLinks(c.name)}
       <p class="note">아래 후보는 추가로 쓰고 싶을 때만 고르세요. 건너뛰어도 카카오톡은 순서표에 들어갑니다.</p>`;
@@ -157,6 +173,7 @@ function renderPick() {
     const div = document.createElement("div"); div.className = "card";
     div.innerHTML = `<p class="rank">${c.rank}위</p><h3>${esc(c.name)}</h3>
       ${evidence(area, c)}
+      ${easeLine(c)}
       <p>깔고 나서 처음 할 일: ${esc(c.firstTask)}</p>
       ${installLinks(c.name)}`;
     const b = document.createElement("button"); b.className = "primary";
@@ -188,6 +205,18 @@ function renderSheet() {
       el.checked ? checks.add(el.dataset.name) : checks.delete(el.dataset.name);
       save(true);
     };
+  }
+  for (const el of document.querySelectorAll(".monthly-check")) {
+    el.checked = checks.has(el.dataset.name);
+    el.onchange = () => {
+      el.checked ? checks.add(el.dataset.name) : checks.delete(el.dataset.name);
+      save(true);
+    };
+  }
+  const savedAt = loadSave()?.savedAt;
+  if (savedAt) {
+    const d = new Date(savedAt); d.setMonth(d.getMonth() + 1);
+    $("#monthly-date").textContent = `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일쯤, 부모님과 같이 아래를 확인해 보세요. 체크는 이 기기에 저장됩니다.`;
   }
   save(true);
   show("#step-sheet");
