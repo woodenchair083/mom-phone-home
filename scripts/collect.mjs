@@ -1,5 +1,5 @@
 // GenRank API 스냅샷 수집 스크립트 (서버/로컬에서만 실행)
-// 사용법: GENRANK_API_KEY=grk_... node scripts/collect.mjs
+// 사용법: GENRANK_API_KEY=<발급받은 키> node scripts/collect.mjs
 // 키는 환경변수로만 읽습니다. 코드·저장소·배포 사이트에 키를 넣지 마세요.
 import { writeFile, readFile } from "node:fs/promises";
 
@@ -53,7 +53,7 @@ const areas = [];
 for (const area of prev.areas) {
   const categoryKey = AREA_CATEGORIES[area.key];
   if (!categoryKey) {
-    console.warn(`[건너뜀] ${area.label}: 카테고리 key 미지정 — 목업 유지`);
+    console.warn(`[건너뜀] ${area.label}: 카테고리 key 미지정 — 기존 스냅샷 유지`);
     areas.push(area);
     continue;
   }
@@ -68,6 +68,8 @@ for (const area of prev.areas) {
     question: AREA_QUESTIONS[area.key],
     firstTask: prevByName[r.name]?.firstTask ?? "로그인하고 기본 설정 마치기",
     caution: prevByName[r.name]?.caution ?? "인증번호는 누구에게도 알려주지 않기",
+    parentEase: prevByName[r.name]?.parentEase ?? "보통",
+    parentEaseReason: prevByName[r.name]?.parentEaseReason ?? "설치 뒤 처음 할 일을 같이 확인해 주세요",
   }));
   // 기본 앱(예: 카카오톡)은 순위 후보와 분리해 실제 순위·언급 수치만 갱신
   let defaultApp = area.defaultApp;
@@ -78,14 +80,18 @@ for (const area of prev.areas) {
       attempts: totals[r.name]?.trials ?? 0,
       question: AREA_QUESTIONS[area.key] };
   }
-  areas.push({ ...area, categoryKey, candidates, defaultApp,
+  areas.push({ ...area, categoryKey, candidates, defaultApp, weekStart: rankings.week_start,
     genrankUrl: `https://www.genrank.com/ko-kr/c/${categoryKey}` });
 }
 
+// 측정 주는 rankings 응답의 week_start를 우선 사용합니다(영역마다 같아야 정상).
+const measuredWeek = areas.find((a) => a.weekStart)?.weekStart ?? prev.meta.measuredWeek;
+for (const a of areas) delete a.weekStart;
 const snapshot = {
-  meta: { source: "GenRank.com", isMock: areas.some((a) => !a.categoryKey),
-          measuredWeek: "2026-12-20", collectedAt: new Date().toISOString(), language: "ko" },
+  meta: { source: "GenRank.com", measuredWeek,
+          collectedAt: new Date().toISOString(), language: "ko",
+          note: prev.meta.note },
   areas,
 };
 await writeFile("data/snapshot.json", JSON.stringify(snapshot, null, 2));
-console.log("data/snapshot.json 저장 완료. isMock =", snapshot.meta.isMock);
+console.log("data/snapshot.json 저장 완료");
