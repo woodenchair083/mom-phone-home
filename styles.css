@@ -78,3 +78,29 @@ footer{border-top:3px solid var(--line);padding:18px 20px;font-size:16px}
 .monthly-list{list-style:none;padding:0}
 .monthly-list li{font-size:21px;margin:12px 0}
 .start-link{display:inline-block;background:var(--accent);color:#fff;border-radius:14px;padding:16px 22px;font-size:22px;text-decoration:none}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;list-style:none;padding:0;margin:22px 0}
+.timeline li{background:#fff;border:3px solid var(--line);border-radius:14px;padding:12px;font-size:17px}
+.timeline strong{display:block;color:var(--accent);font-size:20px}
+.profile{border:3px solid var(--line);border-radius:14px;padding:16px 18px;margin:20px 0;background:#fff}
+.profile legend{font-weight:800;font-size:21px;padding:0 8px}
+.profile-q{font-weight:700;margin:14px 0 8px}
+.profile-opts{display:flex;flex-wrap:wrap;gap:10px}
+.profile-opts button{border:3px solid var(--line);background:#fff;border-radius:999px;padding:12px 18px;font-size:19px;font-weight:700;cursor:pointer;min-height:56px}
+.profile-opts button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.slow{background:#fff8e6;border:3px solid var(--accent);border-radius:14px;padding:16px 18px;margin:16px 0}
+.area .gap{color:var(--accent);font-weight:800}
+.area[aria-pressed="true"] .gap{color:#ffd9d4}
+.family-banner{background:#fff8e6;border:3px solid var(--accent);border-radius:14px;padding:16px 18px}
+.estimate{font-weight:700;background:var(--soft);border-radius:10px;padding:12px 16px}
+.handoff{background:#fff;border:3px solid var(--line);border-radius:14px;padding:18px;margin:24px 0;text-align:center}
+.handoff p{text-align:left}
+#qr{width:260px;height:260px;max-width:100%;border:3px solid var(--line);border-radius:12px;background:#fff}
+#qr-url{word-break:break-all;text-align:center}
+.weekly{margin-top:48px;border-top:3px solid var(--line);padding-top:8px}
+.gap-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:18px}
+.gap-table th,.gap-table td{border:2px solid var(--line);padding:10px;text-align:left;background:#fff}
+.gap-bar{display:block;height:14px;background:var(--soft);border:2px solid var(--line);border-radius:999px;overflow:hidden;min-width:90px}
+.gap-bar span{display:block;height:100%;background:var(--accent)}
+.app-links a{font-weight:800}
+@media(max-width:560px){.timeline{grid-template-columns:1fr 1fr}.gap-table{font-size:16px}}
+@media print{.handoff,.weekly,.timeline,.profile{display:none}}

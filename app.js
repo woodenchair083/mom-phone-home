@@ -1,6 +1,8 @@
 const $ = (s) => document.querySelector(s);
 const SAVE_KEY = "momPhoneSheetV1";
 let data, chosenAreas = [], picks = [], idx = 0, checks = new Set();
+let profile = { type: "used", minutes: 30, together: "yes" };
+try { profile = { ...profile, ...JSON.parse(localStorage.getItem("momPhoneProfileV1") || "{}") }; } catch (e) {}
 
 function show(id) {
   for (const s of ["#step-areas", "#step-pick", "#step-sheet", "#step-print"])
@@ -29,12 +31,23 @@ function insight(area) {
   return s;
 }
 
+// AI 추천과 부모님 현실의 괴리 지수 (0~100). scripts/prerender.mjs와 같은 식.
+// 지수 = 60 × 언급 가중 난이도 부담(쉬움 0, 보통 0.5, 과함 1) + 40 × (1 − 1위 언급률)
+const EASE_W = { "쉬움": 0, "보통": 0.5, "과함": 1 };
+function gapIndex(area) {
+  const tot = area.candidates.reduce((n, c) => n + c.mentions, 0) || 1;
+  const burden = area.candidates.reduce((n, c) => n + c.mentions * (EASE_W[c.parentEase] ?? 0.5), 0) / tot;
+  const topRate = area.candidates[0] ? area.candidates[0].mentions / area.candidates[0].attempts : 0;
+  return Math.round(60 * burden + 40 * (1 - topRate));
+}
+const gapLabel = (g) => g >= 60 ? "괴리가 큼 — 순위대로 깔면 안 되는 영역" : g >= 40 ? "괴리 중간 — 난이도를 보고 고르기" : "괴리 작음 — AI 추천을 비교적 따라가도 되는 영역";
+
 function save(done) {
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       areas: chosenAreas.map((a) => a.key), idx, done: !!done,
       picks: picks.map((p) => ({ area: p.area.key, cand: p.cand.name })),
-      checks: [...checks], savedAt: new Date().toISOString(),
+      checks: [...checks], profile, savedAt: new Date().toISOString(),
     }));
   } catch (e) { /* 저장 공간이 없으면 조용히 넘어감 */ }
 }
@@ -44,15 +57,23 @@ function loadSave() {
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
 
 async function init() {
+  // 느린 응답 안내: 3초 넘게 걸리면 안내와 다시 불러오기를 보여주고, 15초에서 중단합니다.
+  const slowTimer = setTimeout(() => { $("#slow").hidden = false; }, 3000);
+  const ctrl = new AbortController();
+  const abortTimer = setTimeout(() => ctrl.abort(), 15000);
   try {
-    const res = await fetch("data/snapshot.json");
+    const res = await fetch("data/snapshot.json", { signal: ctrl.signal });
     if (!res.ok) throw new Error(res.status);
     data = await res.json();
   } catch (e) {
+    clearTimeout(slowTimer); clearTimeout(abortTimer);
+    $("#slow").hidden = true;
     $("#areas").innerHTML = "";
     $("#error").hidden = false;
     return;
   }
+  clearTimeout(slowTimer); clearTimeout(abortTimer);
+  $("#slow").hidden = true;
   $("#week").textContent = data.meta.measuredWeek;
   const box = $("#areas"); box.innerHTML = "";
   if (!data.areas.length) {
@@ -62,7 +83,7 @@ async function init() {
   for (const area of data.areas) {
     const b = document.createElement("button");
     b.className = "area"; b.setAttribute("aria-pressed", "false");
-    b.innerHTML = `${esc(area.label)}<small>${esc(area.description)}</small>`;
+    b.innerHTML = `${esc(area.label)}<small>${esc(area.description)}</small><small class="gap">괴리 지수 ${gapIndex(area)} · 약 5분</small>`;
     b.onclick = () => {
       const on = b.getAttribute("aria-pressed") === "true";
       b.setAttribute("aria-pressed", String(!on));
@@ -86,8 +107,11 @@ async function init() {
     }
   }
   // 공유 링크로 들어온 경우 순서표 복원
-  const q = new URLSearchParams(location.search).get("sheet");
+  const params = new URLSearchParams(location.search);
+  const q = params.get("sheet");
   if (q !== null) {
+    checks = new Set((params.get("done") || "").split(",").filter(Boolean).map((n) => decodeURIComponent(n)));
+    if (params.get("family")) $("#family-banner").hidden = false;
     picks = q.split(",").filter(Boolean).map((pair) => {
       const [ak, name] = pair.split(":");
       const area = data.areas.find((a) => a.key === ak);
@@ -125,12 +149,63 @@ $("#restart").onclick = () => { clearSave(); location.href = location.pathname; 
 $("#retry").onclick = () => location.reload();
 $("#print").onclick = () => { renderPrint(); show("#step-print"); };
 $("#back").onclick = () => show("#step-sheet");
-$("#share").onclick = async () => {
+function sheetUrl(extra = "") {
   const sheet = picks.map((p) => `${p.area.key}:${encodeURIComponent(p.cand.name)}`).join(",");
-  const url = `${location.origin}${location.pathname}?sheet=${sheet}`;
-  if (navigator.share) await navigator.share({ title: "엄마 폰 첫 화면 설치 순서표", url });
-  else { await navigator.clipboard.writeText(url); $("#share").textContent = "링크를 복사했어요"; }
+  const done = [...checks].filter((n) => !n.startsWith("month-")).map(encodeURIComponent).join(",");
+  return `${location.origin}${location.pathname}?sheet=${sheet}${done ? `&done=${done}` : ""}${extra}`;
+}
+$("#share").onclick = async () => {
+  const url = sheetUrl("&family=1");
+  if (navigator.share) await navigator.share({ title: "엄마 폰 첫 화면 설치 순서표", text: "가족이 같이 보는 설치 순서표예요. 설치한 앱은 체크해 주세요.", url });
+  else { await navigator.clipboard.writeText(url); $("#share").textContent = "가족 공유 링크를 복사했어요"; }
 };
+// 한 달 뒤 점검 캘린더 파일(.ics) 내려받기
+$("#ics").onclick = () => {
+  const d = new Date(); d.setMonth(d.getMonth() + 1); d.setHours(10, 0, 0, 0);
+  const end = new Date(d.getTime() + 30 * 60000);
+  const fmt = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const apps = sheetNames().join(", ");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//mom-phone-home//checkup//KO",
+    "BEGIN:VEVENT", `UID:mom-phone-checkup-${Date.now()}@mom-phone-home`,
+    `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(d)}`, `DTEND:${fmt(end)}`,
+    "SUMMARY:부모님 폰 한 달 뒤 점검",
+    `DESCRIPTION:안 쓰는 앱 지우기\, 앱 업데이트\, 자동결제 날짜\, 간편 로그인 확인. 설치한 앱: ${apps}. 순서표: ${sheetUrl("&family=1")}`,
+    "BEGIN:VALARM", "TRIGGER:-P1D", "ACTION:DISPLAY", "DESCRIPTION:내일 부모님 폰 점검일입니다", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  a.download = "부모님폰-한달뒤점검.ics"; a.click();
+  URL.revokeObjectURL(a.href);
+  $("#ics").textContent = "점검 일정을 내려받았어요";
+};
+function sheetNames() {
+  const defaults = data.areas.filter((a) => a.defaultApp).map((a) => a.defaultApp.name);
+  return [...defaults, ...picks.map((p) => p.cand.name)];
+}
+// 순서표 QR: vendor-qrcode.js로 이 기기 안에서 생성 (외부 전송 없음)
+function renderQr() {
+  const url = sheetUrl();
+  $("#qr-url").textContent = url;
+  const canvas = $("#qr"), ctx = canvas.getContext("2d");
+  try {
+    qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+    let qr = null;
+    for (let v = 4; v <= 20 && !qr; v++) {
+      try { const t = qrcode(v, "M"); t.addData(url); t.make(); qr = t; } catch (e) { /* 더 큰 버전 시도 */ }
+    }
+    if (!qr) throw new Error("qr");
+    const n = qr.getModuleCount(), size = canvas.width, cell = size / (n + 8);
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#111";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++)
+      if (qr.isDark(r, c)) ctx.fillRect((c + 4) * cell, (r + 4) * cell, Math.ceil(cell), Math.ceil(cell));
+  } catch (e) {
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#111"; ctx.font = "20px sans-serif";
+    ctx.fillText("QR을 만들지 못했어요.", 20, 120);
+    ctx.fillText("아래 링크를 직접 열어주세요.", 20, 155);
+  }
+}
 
 function easeLine(c) {
   return c.parentEase ? `<p class="ease-line"><strong>부모님 난이도: ${esc(c.parentEase)}</strong> — ${esc(c.parentEaseReason)}</p>` : "";
@@ -150,7 +225,7 @@ function renderPick() {
   $("#progress-fill").style.width = `${((idx + 1) / chosenAreas.length) * 100}%`;
   $("#pick-title").textContent = area.label;
   $("#pick-desc").textContent = area.description + " — 하나만 골라주세요.";
-  $("#pick-insight").textContent = insight(area);
+  $("#pick-insight").textContent = `괴리 지수 ${gapIndex(area)} — ${gapLabel(gapIndex(area))}. ` + insight(area);
   const box = $("#candidates"); box.innerHTML = "";
   if (area.defaultApp) {
     const c = area.defaultApp;
@@ -169,9 +244,14 @@ function renderPick() {
   if (!area.candidates.length) {
     box.innerHTML += `<p class="empty">이 영역은 지금 보여드릴 후보가 없어요. 건너뛰기를 눌러 다음 영역으로 가주세요.</p>`;
   }
-  for (const c of area.candidates) {
+  const easyFirst = profile.type !== "used" || profile.together === "no";
+  const ordered = easyFirst
+    ? [...area.candidates].sort((x, y) => (EASE_W[x.parentEase] ?? .5) - (EASE_W[y.parentEase] ?? .5) || x.rank - y.rank)
+    : area.candidates;
+  for (const c of ordered) {
     const div = document.createElement("div"); div.className = "card";
-    div.innerHTML = `<p class="rank">${c.rank}위</p><h3>${esc(c.name)}</h3>
+    const rec = easyFirst && c.parentEase === "쉬움" ? `<p class="badge">먼저 추천 — 부모님 난이도 쉬움</p>` : "";
+    div.innerHTML = `<p class="rank">AI 언급 ${c.rank}위</p>${rec}<h3>${esc(c.name)}</h3>
       ${evidence(area, c)}
       ${easeLine(c)}
       <p>깔고 나서 처음 할 일: ${esc(c.firstTask)}</p>
@@ -199,11 +279,15 @@ function sheetItems() {
 }
 function renderSheet() {
   $("#sheet").innerHTML = sheetItems();
+  const total = sheetNames().length;
+  $("#estimate").textContent = `앱 ${total}개 · 설치와 처음 할 일까지 약 ${total * 5}분 예상 (영역당 5분 기준). 오늘 시간이 ${profile.minutes}분이면 ${total * 5 <= profile.minutes ? "한 번에 마칠 수 있어요." : "오늘은 위쪽부터 하고 나머지는 다음에 이어서 하세요."}`;
+  renderQr();
   $("#sheet-empty").hidden = picks.length > 0;
   for (const el of document.querySelectorAll("#sheet .check")) {
     el.onchange = () => {
       el.checked ? checks.add(el.dataset.name) : checks.delete(el.dataset.name);
-      save(true);
+      save(true); renderQr();
+      history.replaceState(null, "", sheetUrl(new URLSearchParams(location.search).get("family") ? "&family=1" : ""));
     };
   }
   for (const el of document.querySelectorAll(".monthly-check")) {
@@ -222,5 +306,29 @@ function renderSheet() {
   show("#step-sheet");
 }
 function renderPrint() { $("#print-list").innerHTML = sheetItems(); }
+
+function applyProfile() {
+  for (const group of document.querySelectorAll("[data-profile]")) {
+    const key = group.dataset.profile;
+    for (const b of group.querySelectorAll("button"))
+      b.setAttribute("aria-pressed", String(String(profile[key]) === b.dataset.value));
+  }
+  const easyFirst = profile.type !== "used" || profile.together === "no";
+  $("#profile-note").textContent =
+    (easyFirst ? "쉬움 난이도 후보에 “먼저 추천” 표시를 붙여 보여줍니다. " : "언급 근거 순으로 후보를 보여줍니다. ") +
+    (profile.minutes <= 10 ? "10분이면 영역 2개까지만 고르는 것을 권합니다." :
+     profile.minutes >= 60 ? "1시간이면 여섯 영역을 모두 해도 됩니다." : "30분이면 영역 4개 안팎이 적당합니다.");
+  try { localStorage.setItem("momPhoneProfileV1", JSON.stringify(profile)); } catch (e) {}
+}
+for (const group of document.querySelectorAll("[data-profile]")) {
+  group.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const key = group.dataset.profile;
+    profile[key] = key === "minutes" ? Number(b.dataset.value) : b.dataset.value;
+    applyProfile();
+  });
+}
+applyProfile();
+$("#slow-retry").onclick = () => location.reload();
 
 init();
