@@ -93,5 +93,8 @@ const snapshot = {
           note: prev.meta.note },
   areas,
 };
+// 주간 변경 내역 비교용: 새 스냅샷을 쓰기 전에 직전 스냅샷을 보관합니다.
+if (prev.meta.measuredWeek !== measuredWeek)
+  await writeFile("data/previous.json", JSON.stringify(prev, null, 2));
 await writeFile("data/snapshot.json", JSON.stringify(snapshot, null, 2));
 console.log("data/snapshot.json 저장 완료");
